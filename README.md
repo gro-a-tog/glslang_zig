@@ -6,7 +6,7 @@ Contributions or bug reports are welcome if behavior differs from official build
 
 # Zig Version
 
-[`main`](https://codeberg.org/Games-by-Mason/mr_glsl/src/branch/main) loosely tracks Zig master. For support for previous versions of Zig, see [releases](https://codeberg.org/Games-by-Mason/mr_glsl/tags).
+See `build.zig.zon` for the current Zig version. For support for previous versions of Zig, see [releases](https://codeberg.org/Games-by-Mason/mr_glsl/tags).
 
 ## Usage
 
