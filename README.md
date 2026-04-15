@@ -14,7 +14,7 @@ See [mr_glsl](https://codeberg.org/Games-by-Mason/mr_glsl) for example usage.
 
 ## Version
 
-See [build.zig.zon](build.zig.zon) for current version info.
+See [build.zig.zon](build.zig.zon) for current version info of the form `$PACKAGE_VERSION+$GLSLANG_VERSION`.
 
 ## Known Differences
 
