@@ -1,5 +1,10 @@
 # glslang_zig
 
+This is a fork of [Games by Mason's glslang_zig](https://codeberg.org/Games-by-Mason/glslang_zig)
+whose `zig-master` branch carries only `build.zig` changes, so it builds with Zig master
+(tested with 0.17.0-dev.2377+b6896c430). Glslang, SPIRV-Tools and SPIRV-Headers are the
+upstream versions pinned in `build.zig.zon`, unchanged.
+
 Glslang ported to the Zig build system. If you're compiling shaders from the build system, see also [mr_glsl](https://codeberg.org/Games-by-Mason/mr_glsl).
 
 Contributions or bug reports are welcome if behavior differs from official build system.

@@ -405,7 +405,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_as_exe);
     const spirv_as_run_cmd = b.addRunArtifact(spirv_as_exe);
     spirv_as_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_as_run_cmd.addArgs(args);
+    spirv_as_run_cmd.addPassthruArgs();
     const spirv_as_run_step = b.step("spirv-as", "Run spirv-as");
     spirv_as_run_step.dependOn(&spirv_as_run_cmd.step);
 
@@ -432,7 +432,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_cfg_exe);
     const spirv_cfg_run_cmd = b.addRunArtifact(spirv_cfg_exe);
     spirv_cfg_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_cfg_run_cmd.addArgs(args);
+    spirv_cfg_run_cmd.addPassthruArgs();
     const spirv_cfg_run_step = b.step("spirv-cfg", "Run spirv-cfg");
     spirv_cfg_run_step.dependOn(&spirv_cfg_run_cmd.step);
 
@@ -456,7 +456,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_dis_exe);
     const spirv_dis_run_cmd = b.addRunArtifact(spirv_dis_exe);
     spirv_dis_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_dis_run_cmd.addArgs(args);
+    spirv_dis_run_cmd.addPassthruArgs();
     const spirv_dis_run_step = b.step("spirv-dis", "Run spirv-dis");
     spirv_dis_run_step.dependOn(&spirv_dis_run_cmd.step);
 
@@ -482,7 +482,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_link_exe);
     const spirv_link_run_cmd = b.addRunArtifact(spirv_link_exe);
     spirv_link_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_link_run_cmd.addArgs(args);
+    spirv_link_run_cmd.addPassthruArgs();
     const spirv_link_run_step = b.step("spirv-link", "Run spirv-link");
     spirv_link_run_step.dependOn(&spirv_link_run_cmd.step);
 
@@ -508,7 +508,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_lint_exe);
     const spirv_lint_run_cmd = b.addRunArtifact(spirv_lint_exe);
     spirv_lint_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_lint_run_cmd.addArgs(args);
+    spirv_lint_run_cmd.addPassthruArgs();
     const spirv_lint_run_step = b.step("spirv-lint", "Run spirv-lint");
     spirv_lint_run_step.dependOn(&spirv_lint_run_cmd.step);
 
@@ -535,7 +535,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_objdump_exe);
     const spirv_objdump_run_cmd = b.addRunArtifact(spirv_objdump_exe);
     spirv_objdump_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_objdump_run_cmd.addArgs(args);
+    spirv_objdump_run_cmd.addPassthruArgs();
     const spirv_objdump_run_step = b.step("spirv-objdump", "Run spirv-objdump");
     spirv_objdump_run_step.dependOn(&spirv_objdump_run_cmd.step);
 
@@ -560,7 +560,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_opt_exe);
     const spirv_opt_run_cmd = b.addRunArtifact(spirv_opt_exe);
     spirv_opt_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_opt_run_cmd.addArgs(args);
+    spirv_opt_run_cmd.addPassthruArgs();
     const spirv_opt_run_step = b.step("spirv-opt", "Run spirv-opt");
     spirv_opt_run_step.dependOn(&spirv_opt_run_cmd.step);
 
@@ -586,7 +586,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_reduce_exe);
     const spirv_reduce_run_cmd = b.addRunArtifact(spirv_reduce_exe);
     spirv_reduce_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_reduce_run_cmd.addArgs(args);
+    spirv_reduce_run_cmd.addPassthruArgs();
     const spirv_reduce_run_step = b.step("spirv-reduce", "Run spirv-reduce");
     spirv_reduce_run_step.dependOn(&spirv_reduce_run_cmd.step);
 
@@ -610,7 +610,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_val_exe);
     const spirv_val_run_cmd = b.addRunArtifact(spirv_val_exe);
     spirv_val_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_val_run_cmd.addArgs(args);
+    spirv_val_run_cmd.addPassthruArgs();
     const spirv_val_run_step = b.step("spirv-val", "Run spirv-val");
     spirv_val_run_step.dependOn(&spirv_val_run_cmd.step);
 
@@ -822,7 +822,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(glslang_exe);
     const glslang_run_cmd = b.addRunArtifact(glslang_exe);
     glslang_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| glslang_run_cmd.addArgs(args);
+    glslang_run_cmd.addPassthruArgs();
     const glslang_run_step = b.step("glslang", "Run glslang");
     glslang_run_step.dependOn(&glslang_run_cmd.step);
 
@@ -846,7 +846,7 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(spirv_remap_exe);
     const spirv_remap_run_cmd = b.addRunArtifact(spirv_remap_exe);
     spirv_remap_run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| spirv_remap_run_cmd.addArgs(args);
+    spirv_remap_run_cmd.addPassthruArgs();
     const spirv_remap_run_step = b.step("spirv-remap", "Run spirv-remap");
     spirv_remap_run_step.dependOn(&spirv_remap_run_cmd.step);
 }

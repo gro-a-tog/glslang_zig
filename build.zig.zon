@@ -1,8 +1,8 @@
 .{
     .name = .glslang,
-    .fingerprint = 0x274a355f0fac978,
+    .fingerprint = 0x274a355c62a776d,
     .version = "1.0.1+1.4.309",
-    .minimum_zig_version = "0.15.2",
+    .minimum_zig_version = "0.17.0-dev.2377+b6896c430",
     .dependencies = .{
         // Mirror available: https://github.com/Games-by-Mason/glslang
         .glslang = .{
