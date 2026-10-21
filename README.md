@@ -1,9 +1,10 @@
 # glslang_zig
 
 This is a fork of [Games by Mason's glslang_zig](https://codeberg.org/Games-by-Mason/glslang_zig)
-whose `zig-master` branch carries only `build.zig` changes, so it builds with Zig master
+whose `zig-master` branch carries `build.zig` changes, so it builds with Zig master
 (tested with 0.17.0-dev.2377+b6896c430). Glslang, SPIRV-Tools and SPIRV-Headers are the
-upstream versions pinned in `build.zig.zon`, unchanged.
+upstream versions pinned in `build.zig.zon`, except for glslang's files under `patched/`,
+which the build uses in place of upstream's.
 
 Glslang ported to the Zig build system. If you're compiling shaders from the build system, see also [mr_glsl](https://codeberg.org/Games-by-Mason/mr_glsl).
 
@@ -33,5 +34,8 @@ See [build.zig.zon](build.zig.zon) for current version info of the form `$PACKAG
 The version of glslang is set in [build.zig.zon](build.zig.zon).
 
 Glslang depends on SPIRV-Headers, and SPIRV-Tools. When changing the glslang version you may need to update these dependencies, to find out if this is necessary check your glslang's `known-good.json`.
+
+The files under `patched/` are whole copies of upstream's. Replace them with the new version's
+and apply this fork's changes to them again: the commits that change them show those changes.
 
 Glslang and SPIRV-Tools' official build processes generate headers at compile time. These are cached in the `generated` directory, and can be regenerated via the official build processes.

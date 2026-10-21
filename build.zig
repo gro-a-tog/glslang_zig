@@ -14,7 +14,7 @@ pub fn build(b: *std.Build) !void {
 
     // Upstream Sources
     const spirv_tools_upstream = b.dependency("SPIRV-Tools", .{});
-    const glslang_upstream = b.dependency("glslang", .{});
+    const glslang_source = glslangSource(b);
 
     // libspirv-tools
     const spirv_tools_static = b.addLibrary(.{
@@ -632,14 +632,14 @@ pub fn build(b: *std.Build) !void {
         }),
     });
     generic_code_gen_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("glslang/GenericCodeGen"),
+        .root = glslang_source.path(b, "glslang/GenericCodeGen"),
         .files = &.{
             "CodeGen.cpp",
             "Link.cpp",
         },
         .flags = flags,
     });
-    configureGlslangLibrary(generic_code_gen_static, enable_opt);
+    configureGlslangLibrary(generic_code_gen_static, glslang_source, enable_opt);
     b.installArtifact(generic_code_gen_static);
 
     // libglslang-default-resource-limits
@@ -653,14 +653,14 @@ pub fn build(b: *std.Build) !void {
         }),
     });
     glslang_default_resource_limits_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("glslang/ResourceLimits"),
+        .root = glslang_source.path(b, "glslang/ResourceLimits"),
         .files = &.{
             "resource_limits_c.cpp",
             "ResourceLimits.cpp",
         },
         .flags = flags,
     });
-    configureGlslangLibrary(glslang_default_resource_limits_static, enable_opt);
+    configureGlslangLibrary(glslang_default_resource_limits_static, glslang_source, enable_opt);
     b.installArtifact(glslang_default_resource_limits_static);
 
     // libMachineIndependent
@@ -674,7 +674,7 @@ pub fn build(b: *std.Build) !void {
         }),
     });
     machine_independent_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("glslang/MachineIndependent"),
+        .root = glslang_source.path(b, "glslang/MachineIndependent"),
         .files = &.{
             "attribute.cpp",
             "Constant.cpp",
@@ -707,7 +707,7 @@ pub fn build(b: *std.Build) !void {
         },
         .flags = flags,
     });
-    configureGlslangLibrary(machine_independent_static, enable_opt);
+    configureGlslangLibrary(machine_independent_static, glslang_source, enable_opt);
     b.installArtifact(machine_independent_static);
 
     // libOSDependent
@@ -720,9 +720,9 @@ pub fn build(b: *std.Build) !void {
             .link_libcpp = true,
         }),
     });
-    configureGlslangLibrary(os_dependent_static, enable_opt);
+    configureGlslangLibrary(os_dependent_static, glslang_source, enable_opt);
     os_dependent_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path(""),
+        .root = glslang_source,
         .files = if (target.result.os.tag == .windows)
             &[_][]const u8{"glslang/OSDependent/Windows/ossource.cpp"}
         else
@@ -742,9 +742,9 @@ pub fn build(b: *std.Build) !void {
         }),
     });
     if (enable_opt) spirv_static.root_module.linkLibrary(spirv_tools_opt_static);
-    configureGlslangLibrary(spirv_static, enable_opt);
+    configureGlslangLibrary(spirv_static, glslang_source, enable_opt);
     spirv_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("SPIRV"),
+        .root = glslang_source.path(b, "SPIRV"),
         .files = &.{
             "CInterface/spirv_c_interface.cpp",
             "disassemble.cpp",
@@ -770,9 +770,9 @@ pub fn build(b: *std.Build) !void {
             .link_libcpp = true,
         }),
     });
-    configureGlslangLibrary(spv_remapper_static, enable_opt);
+    configureGlslangLibrary(spv_remapper_static, glslang_source, enable_opt);
     spv_remapper_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("SPIRV"),
+        .root = glslang_source.path(b, "SPIRV"),
         .files = &.{"SPVRemapper.cpp"},
         .flags = flags,
     });
@@ -795,9 +795,9 @@ pub fn build(b: *std.Build) !void {
     glslang_static.root_module.linkLibrary(os_dependent_static);
     glslang_static.root_module.linkLibrary(spirv_static);
     if (enable_opt) glslang_static.root_module.linkLibrary(spirv_tools_opt_static);
-    configureGlslangLibrary(glslang_static, enable_opt);
+    configureGlslangLibrary(glslang_static, glslang_source, enable_opt);
     glslang_static.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path(""),
+        .root = glslang_source,
         .files = &.{"glslang/CInterface/glslang_c_interface.cpp"},
         .flags = flags,
     });
@@ -814,11 +814,11 @@ pub fn build(b: *std.Build) !void {
     });
     glslang_exe.root_module.linkLibrary(glslang_static);
     glslang_exe.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("StandAlone"),
+        .root = glslang_source.path(b, "StandAlone"),
         .files = &.{"StandAlone.cpp"},
         .flags = flags ++ .{"-DENABLE_SPIRV"},
     });
-    configureGlslangBinary(glslang_exe, enable_opt);
+    configureGlslangBinary(glslang_exe, glslang_source, enable_opt);
     b.installArtifact(glslang_exe);
     const glslang_run_cmd = b.addRunArtifact(glslang_exe);
     glslang_run_cmd.step.dependOn(b.getInstallStep());
@@ -838,11 +838,11 @@ pub fn build(b: *std.Build) !void {
     spirv_remap_exe.root_module.linkLibrary(spv_remapper_static);
     spirv_remap_exe.root_module.linkLibrary(spirv_static);
     spirv_remap_exe.root_module.addCSourceFiles(.{
-        .root = glslang_upstream.path("StandAlone"),
+        .root = glslang_source.path(b, "StandAlone"),
         .files = &.{"spirv-remap.cpp"},
         .flags = flags,
     });
-    configureGlslangBinary(spirv_remap_exe, enable_opt);
+    configureGlslangBinary(spirv_remap_exe, glslang_source, enable_opt);
     b.installArtifact(spirv_remap_exe);
     const spirv_remap_run_cmd = b.addRunArtifact(spirv_remap_exe);
     spirv_remap_run_cmd.step.dependOn(b.getInstallStep());
@@ -887,68 +887,74 @@ fn configureSpirvToolsLibrary(lib: *std.Build.Step.Compile) void {
     configureSpirvToolsBinary(lib);
 }
 
-fn configureGlslangBinary(compile: *std.Build.Step.Compile, enable_opt: bool) void {
+fn configureGlslangBinary(
+    compile: *std.Build.Step.Compile,
+    glslang_source: std.Build.LazyPath,
+    enable_opt: bool,
+) void {
     const b = compile.step.owner;
-    const glslang_upstream = b.dependency("glslang", .{});
 
-    compile.root_module.addIncludePath(glslang_upstream.path(""));
+    compile.root_module.addIncludePath(glslang_source);
     compile.root_module.addIncludePath(b.path("generated/glslang"));
 
     compile.root_module.addCMacro("ENABLE_OPT", if (enable_opt) "1" else "0");
 }
 
-fn configureGlslangLibrary(lib: *std.Build.Step.Compile, enable_opt: bool) void {
+fn configureGlslangLibrary(
+    lib: *std.Build.Step.Compile,
+    glslang_source: std.Build.LazyPath,
+    enable_opt: bool,
+) void {
     std.debug.assert(lib.kind != .exe);
 
     const b = lib.step.owner;
-    const glslang_upstream = b.dependency("glslang", .{});
 
     lib.installHeader(
-        glslang_upstream.path("glslang/Include/glslang_c_interface.h"),
+        glslang_source.path(b, "glslang/Include/glslang_c_interface.h"),
         "glslang/Include/glslang_c_interface.h",
     );
     lib.installHeader(
-        glslang_upstream.path("glslang/Include/visibility.h"),
+        glslang_source.path(b, "glslang/Include/visibility.h"),
         "glslang/Include/visibility.h",
     );
     lib.installHeader(
-        glslang_upstream.path("glslang/Include/glslang_c_shader_types.h"),
+        glslang_source.path(b, "glslang/Include/glslang_c_shader_types.h"),
         "glslang/Include/glslang_c_shader_types.h",
     );
     lib.installHeader(
-        glslang_upstream.path("glslang/Include/ResourceLimits.h"),
+        glslang_source.path(b, "glslang/Include/ResourceLimits.h"),
         "glslang/Include/ResourceLimits.h",
     );
 
     lib.installHeader(
-        glslang_upstream.path("glslang/MachineIndependent/Versions.h"),
+        glslang_source.path(b, "glslang/MachineIndependent/Versions.h"),
         "glslang/MachineIndependent/Versions.h",
     );
 
     lib.installHeadersDirectory(
-        glslang_upstream.path("glslang/Public"),
+        glslang_source.path(b, "glslang/Public"),
         "glslang/Public",
         .{ .include_extensions = &[_][]const u8{ ".h", ".hpp", ".hpp11" } },
     );
 
     lib.installHeader(
-        glslang_upstream.path("SPIRV/disassemble.h"),
+        glslang_source.path(b, "SPIRV/disassemble.h"),
         "glslang/SPIRV/disassemble.h",
     );
     lib.installHeader(
-        glslang_upstream.path("SPIRV/GlslangToSpv.h"),
+        glslang_source.path(b, "SPIRV/GlslangToSpv.h"),
         "glslang/SPIRV/GlslangToSpv.h",
     );
     lib.installHeader(
-        glslang_upstream.path("SPIRV/Logger.h"),
+        glslang_source.path(b, "SPIRV/Logger.h"),
         "glslang/SPIRV/Logger.h",
     );
     lib.installHeader(
-        glslang_upstream.path("SPIRV/spirv.hpp"),
+        glslang_source.path(b, "SPIRV/spirv.hpp"),
         "glslang/SPIRV/spirv.hpp",
     );
     lib.installHeader(
-        glslang_upstream.path("SPIRV/SPVRemapper.h"),
+        glslang_source.path(b, "SPIRV/SPVRemapper.h"),
         "glslang/SPIRV/SPVRemapper.h",
     );
 
@@ -957,5 +963,34 @@ fn configureGlslangLibrary(lib: *std.Build.Step.Compile, enable_opt: bool) void 
         "glslang/build_info.h",
     );
 
-    configureGlslangBinary(lib, enable_opt);
+    configureGlslangBinary(lib, glslang_source, enable_opt);
+}
+
+/// glslang's files that this package replaces with its own, under `patched/glslang`.
+const patched = [_][]const u8{
+    "MachineIndependent/glslang.y",
+    "MachineIndependent/glslang_tab.cpp",
+    "MachineIndependent/Initialize.cpp",
+    "MachineIndependent/Intermediate.cpp",
+    "MachineIndependent/ParseHelper.cpp",
+    "MachineIndependent/Scan.cpp",
+    "MachineIndependent/Versions.cpp",
+    "MachineIndependent/Versions.h",
+};
+
+/// The glslang sources this package builds: upstream's, with the patched files in place of
+/// its own.
+fn glslangSource(b: *std.Build) std.Build.LazyPath {
+    const upstream = b.dependency("glslang", .{});
+    const source = b.addWriteFiles();
+    _ = source.addCopyDirectory(upstream.path("glslang"), "glslang", .{
+        .exclude_extensions = &patched,
+    });
+    _ = source.addCopyDirectory(upstream.path("SPIRV"), "SPIRV", .{});
+    _ = source.addCopyDirectory(upstream.path("StandAlone"), "StandAlone", .{});
+    for (patched) |file| {
+        const patched_file = b.path(b.fmt("patched/glslang/{s}", .{file}));
+        _ = source.addCopyFile(patched_file, b.fmt("glslang/{s}", .{file}));
+    }
+    return source.getDirectory();
 }
