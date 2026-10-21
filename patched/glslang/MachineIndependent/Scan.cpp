@@ -890,6 +890,16 @@ int TScanContext::tokenize(TPpContext* pp, TParserToken& token)
         case PpAtomConstFloat16:       parserToken->sType.lex.d    = ppToken.dval;       return FLOAT16CONSTANT;
         case PpAtomIdentifier:
         {
+            // GL_EXT_gpu_shader4 spells uint as "unsigned int".
+            if (strcmp(tokenText, "unsigned") == 0 && !parseContext.isEsProfile() &&
+                parseContext.extensionTurnedOn(E_GL_EXT_gpu_shader4)) {
+                TPpToken next;
+                if (pp->tokenize(next) != PpAtomIdentifier || strcmp(next.name, "int") != 0)
+                    parseContext.error(loc, "must be followed by int", "unsigned", "");
+                afterType = true;
+                field = false;
+                return UINT;
+            }
             int token = tokenizeIdentifier();
             field = false;
             return token;
@@ -1004,7 +1014,8 @@ int TScanContext::tokenizeIdentifier()
     case FLAT:
         if (parseContext.isEsProfile() && parseContext.version < 300)
             reservedWord();
-        else if (!parseContext.isEsProfile() && parseContext.version < 130)
+        else if (!parseContext.isEsProfile() && parseContext.version < 130 &&
+                 !parseContext.extensionTurnedOn(E_GL_EXT_gpu_shader4))
             return identifierOrType();
         return keyword;
     case CENTROID:
@@ -1034,7 +1045,8 @@ int TScanContext::tokenizeIdentifier()
     }
 
     case NOPERSPECTIVE:
-        if (parseContext.extensionTurnedOn(E_GL_NV_shader_noperspective_interpolation))
+        if (parseContext.extensionTurnedOn(E_GL_NV_shader_noperspective_interpolation) ||
+            (!parseContext.isEsProfile() && parseContext.extensionTurnedOn(E_GL_EXT_gpu_shader4)))
             return keyword;
         return es30ReservedFromGLSL(130);
 
@@ -1490,6 +1502,9 @@ int TScanContext::tokenizeIdentifier()
     case USAMPLERCUBE:
     case USAMPLER2DARRAY:
         afterType = true;
+        if ((keyword == UVEC2 || keyword == UVEC3 || keyword == UVEC4) && !parseContext.isEsProfile() &&
+            parseContext.extensionTurnedOn(E_GL_EXT_gpu_shader4))
+            return keyword;
         if (keyword == SAMPLER2DARRAY || keyword == SAMPLER2DARRAYSHADOW) {
             if (!parseContext.isEsProfile() &&
                 (parseContext.extensionTurnedOn(E_GL_EXT_texture_array) || parseContext.symbolTable.atBuiltInLevel())) {

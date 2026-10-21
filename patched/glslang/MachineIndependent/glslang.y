@@ -1260,7 +1260,7 @@ interpolation_qualifier
     }
     | FLAT {
         parseContext.globalCheck($1.loc, "flat");
-        parseContext.profileRequires($1.loc, ENoProfile, 130, 0, "flat");
+        parseContext.profileRequires($1.loc, ENoProfile, 130, E_GL_EXT_gpu_shader4, "flat");
         parseContext.profileRequires($1.loc, EEsProfile, 300, 0, "flat");
         $$.init($1.loc);
         $$.qualifier.flat = true;
@@ -1268,7 +1268,7 @@ interpolation_qualifier
     | NOPERSPECTIVE {
         parseContext.globalCheck($1.loc, "noperspective");
         parseContext.profileRequires($1.loc, EEsProfile, 0, E_GL_NV_shader_noperspective_interpolation, "noperspective");
-        parseContext.profileRequires($1.loc, ENoProfile, 130, 0, "noperspective");
+        parseContext.profileRequires($1.loc, ENoProfile, 130, E_GL_EXT_gpu_shader4, "noperspective");
         $$.init($1.loc);
         $$.qualifier.nopersp = true;
     }

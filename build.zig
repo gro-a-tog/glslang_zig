@@ -826,6 +826,20 @@ pub fn build(b: *std.Build) !void {
     const glslang_run_step = b.step("glslang", "Run glslang");
     glslang_run_step.dependOn(&glslang_run_cmd.step);
 
+    // Tests of the patched glslang
+    const test_step = b.step("test", "Check glslang against the shaders in test/gpu_shader4");
+    for (gpu_shader4_tests) |shader_test| {
+        const check = b.addRunArtifact(glslang_exe);
+        check.addFileArg(b.path(b.fmt("test/gpu_shader4/{s}", .{shader_test.file})));
+        if (shader_test.message) |message| {
+            check.expectExitCode(2);
+            check.expectStdOutMatch(message);
+        } else {
+            check.expectStdOutEqual("");
+        }
+        test_step.dependOn(&check.step);
+    }
+
     // spirv-remap
     const spirv_remap_exe = b.addExecutable(.{
         .name = "spirv-remap",
@@ -994,3 +1008,36 @@ fn glslangSource(b: *std.Build) std.Build.LazyPath {
     }
     return source.getDirectory();
 }
+
+/// The shaders `zig build test` checks, with the error glslang must refuse each with, if any.
+const gpu_shader4_tests = [_]struct { file: []const u8, message: ?[]const u8 = null }{
+    .{ .file = "valid.vert" },
+    .{ .file = "valid.frag" },
+    .{ .file = "unflat_integer_out.vert", .message = "'uint' : must be qualified as flat out" },
+    .{ .file = "unflat_integer_in.frag", .message = "'int' : must be qualified as flat in" },
+    .{ .file = "output_array.frag", .message = "'varying out' : cannot be an array" },
+    .{ .file = "unsigned_alone.frag", .message = "'unsigned' : must be followed by int" },
+    .{
+        .file = "no_extension_vertex_id.vert",
+        .message = "'gl_VertexID' : required extension not requested: GL_EXT_gpu_shader4",
+    },
+    .{
+        .file = "no_extension_fetch.frag",
+        .message = "'texelFetch2D' : required extension not requested: GL_EXT_gpu_shader4",
+    },
+    .{ .file = "no_extension_unsigned.frag", .message = "'unsigned' : Reserved word." },
+    .{
+        .file = "no_extension_literal.frag",
+        .message = "'unsigned literal' : not supported for this version",
+    },
+    .{
+        .file = "no_extension_bitwise.frag",
+        .message = "'bitwise and' : not supported for this version",
+    },
+    .{
+        .file = "no_extension_integer_attribute.vert",
+        .message = "'non-float shader input/output' : not supported for this version",
+    },
+    .{ .file = "no_extension_output.frag", .message = "'out' : too many storage qualifiers" },
+    .{ .file = "no_extension_flat.frag", .message = "syntax error, unexpected IDENTIFIER" },
+};

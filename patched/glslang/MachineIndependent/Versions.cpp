@@ -376,6 +376,7 @@ void TParseVersions::initializeExtensionBehavior()
     extensionBehavior[E_GL_EXT_texture_shadow_lod]          = EBhDisable;
     extensionBehavior[E_GL_EXT_draw_instanced]              = EBhDisable;
     extensionBehavior[E_GL_EXT_texture_array]               = EBhDisable;
+    extensionBehavior[E_GL_EXT_gpu_shader4]                 = EBhDisable;
     extensionBehavior[E_GL_EXT_texture_offset_non_const]    = EBhDisable;
     extensionBehavior[E_GL_EXT_nontemporal_keyword]         = EBhDisable;
 
@@ -608,6 +609,7 @@ void TParseVersions::getPreamble(std::string& preamble)
             "#define GL_EXT_fragment_shader_barycentric 1\n"
             "#define GL_EXT_shader_quad_control 1\n"
             "#define GL_EXT_texture_array 1\n"
+            "#define GL_EXT_gpu_shader4 1\n"
 
             "#define GL_EXT_control_flow_attributes2 1\n"
 
@@ -1169,7 +1171,7 @@ void TParseVersions::extensionRequires(const TSourceLoc &loc, const char * const
 // Call for any operation needing full GLSL integer data-type support.
 void TParseVersions::fullIntegerCheck(const TSourceLoc& loc, const char* op)
 {
-    profileRequires(loc, ENoProfile, 130, nullptr, op);
+    profileRequires(loc, ENoProfile, 130, E_GL_EXT_gpu_shader4, op);
     profileRequires(loc, EEsProfile, 300, nullptr, op);
 }
 

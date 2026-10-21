@@ -2661,7 +2661,8 @@ void TIntermediate::addSymbolLinkageNodes(TIntermAggregate*& linkage, EShLanguag
     //}
 
     if (language == EShLangVertex) {
-        addSymbolLinkageNode(linkage, symbolTable, "gl_VertexID");
+        if (version >= 130 || requestedExtensions.find(E_GL_EXT_gpu_shader4) != requestedExtensions.end())
+            addSymbolLinkageNode(linkage, symbolTable, "gl_VertexID");
         if ((version < 140 && requestedExtensions.find(E_GL_EXT_draw_instanced) != requestedExtensions.end()) || version >= 140)
             addSymbolLinkageNode(linkage, symbolTable, "gl_InstanceID");
     }

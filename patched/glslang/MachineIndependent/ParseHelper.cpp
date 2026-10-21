@@ -4411,7 +4411,9 @@ void TParseContext::globalQualifierTypeCheck(const TSourceLoc& loc, const TQuali
 
     if (isTypeInt(publicType.basicType) || publicType.basicType == EbtDouble) {
         profileRequires(loc, EEsProfile, 300, nullptr, "non-float shader input/output");
-        profileRequires(loc, ~EEsProfile, 130, nullptr, "non-float shader input/output");
+        // GL_EXT_gpu_shader4 adds 32-bit integer attributes, varyings and fragment outputs.
+        const bool int32 = publicType.basicType == EbtInt || publicType.basicType == EbtUint;
+        profileRequires(loc, ~EEsProfile, 130, int32 ? E_GL_EXT_gpu_shader4 : nullptr, "non-float shader input/output");
     }
 
     if (!qualifier.flat && !qualifier.isExplicitInterpolation() && !qualifier.isPervertexNV() && !qualifier.isPervertexEXT()) {
@@ -4425,7 +4427,8 @@ void TParseContext::globalQualifierTypeCheck(const TSourceLoc& loc, const TQuali
                                     || publicType.userDef->containsDouble()))) {
             if (qualifier.storage == EvqVaryingIn && language == EShLangFragment)
                 error(loc, "must be qualified as flat", TType::getBasicString(publicType.basicType), GetStorageQualifierString(qualifier.storage));
-            else if (qualifier.storage == EvqVaryingOut && language == EShLangVertex && version == 300)
+            else if (qualifier.storage == EvqVaryingOut && language == EShLangVertex &&
+                     (version == 300 || (!isEsProfile() && version < 130)))
                 error(loc, "must be qualified as flat", TType::getBasicString(publicType.basicType), GetStorageQualifierString(qualifier.storage));
         }
     }
@@ -4572,6 +4575,9 @@ void TParseContext::mergeQualifiers(const TSourceLoc& loc, TQualifier& dst, cons
     else if ((dst.storage == EvqIn    && src.storage == EvqConst) ||
              (dst.storage == EvqConst && src.storage == EvqIn))
         dst.storage = EvqConstReadOnly;
+    else if (language == EShLangFragment && dst.storage == EvqVaryingIn && src.storage == EvqOut &&
+             !isEsProfile() && extensionTurnedOn(E_GL_EXT_gpu_shader4))
+        dst.storage = EvqVaryingOut; // GL_EXT_gpu_shader4's "varying out", a fragment output
     else if (src.storage != EvqTemporary &&
              src.storage != EvqGlobal)
         error(loc, "too many storage qualifiers", GetStorageQualifierString(src.storage), "");
@@ -8231,6 +8237,11 @@ TIntermNode* TParseContext::declareVariable(const TSourceLoc& loc, TString& iden
     type.transferArraySizes(arraySizes);
     type.copyArrayInnerSizes(publicType.arraySizes);
     arrayOfArrayVersionCheck(loc, type.getArraySizes());
+
+    // GL_EXT_gpu_shader4's fragment outputs can't be arrays.
+    if (language == EShLangFragment && type.getQualifier().storage == EvqVaryingOut && type.isArray() &&
+        !isEsProfile() && version < 130)
+        error(loc, "cannot be an array", "varying out", identifier.c_str());
 
     if (initializer) {
         if (type.getBasicType() == EbtRayQuery) {

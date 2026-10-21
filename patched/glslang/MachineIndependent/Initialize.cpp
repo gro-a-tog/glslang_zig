@@ -1743,6 +1743,7 @@ void TBuiltIns::initialize(int version, EProfile profile, const SpvVersion& spvV
                 "vec4 texture1DArrayLod(sampler1DArray, vec2, float);"      // GL_EXT_texture_array
                 "vec4 texture2DArrayLod(sampler2DArray, vec3, float);"      // GL_EXT_texture_array
                 "vec4 shadow1DArrayLod(sampler1DArrayShadow, vec3, float);" // GL_EXT_texture_array
+                "vec4 texelFetch2D(sampler2D, ivec2, int);"                 // GL_EXT_gpu_shader4
                 "\n");
         }
     }
@@ -5687,9 +5688,9 @@ void TBuiltIns::initialize(int version, EProfile profile, const SpvVersion& spvV
                 "};"
                 "\n");
         }
-        if (version >= 130 && spvVersion.vulkan == 0)
+        if (spvVersion.vulkan == 0)
             stageBuiltins[EShLangVertex].append(
-                "int gl_VertexID;"            // needs qualifier fixed later
+                "int gl_VertexID;"            // needs qualifier fixed later; GL_EXT_gpu_shader4 before 130
                 );
         if (spvVersion.vulkan == 0)
             stageBuiltins[EShLangVertex].append(
@@ -8336,6 +8337,8 @@ void TBuiltIns::identifyBuiltIns(int version, EProfile profile, const SpvVersion
             SpecialQualifier("gl_InstanceID", EvqInstanceId, EbvInstanceId, symbolTable);
             if (version < 140)
                 symbolTable.setVariableExtensions("gl_InstanceID", 1, &E_GL_EXT_draw_instanced);
+            if (profile != EEsProfile && version < 130)
+                symbolTable.setVariableExtensions("gl_VertexID", 1, &E_GL_EXT_gpu_shader4);
         }
 
         if (spvVersion.vulkan > 0 && spvVersion.vulkanRelaxed) {
@@ -8857,6 +8860,10 @@ void TBuiltIns::identifyBuiltIns(int version, EProfile profile, const SpvVersion
                 symbolTable.setFunctionExtensions("shadow2DProjLod",     1, &E_GL_ARB_shader_texture_lod);
             }
         }
+
+        // E_GL_EXT_gpu_shader4 functions usable only with the extension enabled
+        if (profile != EEsProfile && spvVersion.spv == 0)
+            symbolTable.setFunctionExtensions("texelFetch2D", 1, &E_GL_EXT_gpu_shader4);
 
         // E_GL_ARB_shader_texture_lod functions usable only with the extension enabled
         if (profile != EEsProfile && spvVersion.spv == 0) {
@@ -10584,6 +10591,8 @@ void TBuiltIns::identifyBuiltIns(int version, EProfile profile, const SpvVersion
             symbolTable.relateToOperator("texture1DArrayLod", EOpTextureLod);
             symbolTable.relateToOperator("texture2DArrayLod", EOpTextureLod);
             symbolTable.relateToOperator("shadow1DArrayLod", EOpTextureLod);
+
+            symbolTable.relateToOperator("texelFetch2D", EOpTextureFetch);
         }
 
         symbolTable.relateToOperator("coopVecMatMulNV",              EOpCooperativeVectorMatMulNV);
